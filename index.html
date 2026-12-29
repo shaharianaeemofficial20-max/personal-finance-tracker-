@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Finance Tracker | ব্যক্তিগত হিসাব</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --income: #16a34a;
+      --income-bg: #dcfce7;
+      --expense: #dc2626;
+      --expense-bg: #fee2e2;
+      --savings: #0284c7;
+      --savings-bg: #e0f2fe;
+      --bank-deposit: #7c3aed;
+      --bank-deposit-bg: #ede9fe;
+      --bank-withdrawal: #d97706;
+      --bank-withdrawal-bg: #fef3c7;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .header-title { display: flex; flex-direction: column; gap: 2px; }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    .current-period {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    select, input, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      background: var(--card);
+      color: var(--text);
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+    .lang-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .lang-btn:hover { background: #dbeafe; }
+
+    .view-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .view-tab:hover { background: #f8fafc; color: var(--text); }
+    .view-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .balance-setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .balance-setting-row label.field {
+      flex: 1 1 160px;
+    }
+    .balance-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .set-bal-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+    }
+    .set-bal-btn:hover { background: var(--primary-hover); }
+    .clear-bal-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+    }
+    .clear-bal-btn:hover {
+      color: var(--expense);
+      border-color: var(--expense);
+      background: var(--expense-bg);
+    }
+    .helper-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; word-break: break-word; }
+    .income-text { color: var(--income); }
+    .expense-text { color: var(--expense); }
+    .savings-text { color: var(--savings); }
+    .bank-deposit-text { color: var(--bank-deposit); }
+    .bank-withdrawal-text { color: var(--bank-withdrawal); }
+    .balance-text { color: var(--primary); }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chart-header h2 { font-size: 1.05rem; }
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    canvas { width: 100%; max-width: 100%; display: block; }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      form { grid-template-columns: 1fr; }
+    }
+    .full { grid-column: 1 / -1; }
+    .type-toggle {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+    .type-btn {
+      padding: 10px 8px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .type-btn.active.income {
+      background: var(--income-bg);
+      border-color: var(--income);
+      color: var(--income);
+    }
+    .type-btn.active.expense {
+      background: var(--expense-bg);
+      border-color: var(--expense);
+      color: var(--expense);
+    }
+    .type-btn.active.savings {
+      background: var(--savings-bg);
+      border-color: var(--savings);
+      color: var(--savings);
+    }
+    .type-btn.active.bank_deposit {
+      background: var(--bank-deposit-bg);
+      border-color: var(--bank-deposit);
+      color: var(--bank-deposit);
+    }
+    .type-btn.active.bank_withdrawal {
+      background: var(--bank-withdrawal-bg);
+      border-color: var(--bank-withdrawal);
+      color: var(--bank-withdrawal);
+    }
+    .bank-fields {
+      display: none;
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+    }
+    .bank-fields.visible {
+      display: grid;
+    }
+    @media (max-width: 600px) {
+      .bank-fields { grid-template-columns: 1fr; }
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .submit-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+    }
+    .submit-btn:hover { background: var(--primary-hover); }
+
+    .tx-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .tx-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .tx-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .tx-badge.income { background: var(--income-bg); color: var(--income); }
+    .tx-badge.expense { background: var(--expense-bg); color: var(--expense); }
+    .tx-badge.savings { background: var(--savings-bg); color: var(--savings); }
+    .tx-badge.bank_deposit { background: var(--bank-deposit-bg); color: var(--bank-deposit); }
+    .tx-badge.bank_withdrawal { background: var(--bank-withdrawal-bg); color: var(--bank-withdrawal); }
+    .tx-desc { font-size: 0.95rem; color: var(--text); word-break: break-word; }
+    .tx-meta { font-size: 0.82rem; color: var(--muted); word-break: break-word; }
+    .tx-date { font-size: 0.8rem; color: var(--muted); }
+    .tx-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .tx-amount { font-size: 1.05rem; font-weight: 700; }
+    .del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+    .del-btn:hover { color: var(--expense); border-color: var(--expense); background: var(--expense-bg); }
+    .empty { text-align: center; color: var(--muted); padding: 20px 0; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1 data-i18n="appTitle">Personal Finance Tracker</h1>
+        <div class="current-period" id="currentPeriodLabel"></div>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="lang-btn" id="langToggle">বাংলা</button>
+      </div>
+    </header>
+
+    <nav class="view-tabs" aria-label="Tracking View">
+      <button type="button" class="view-tab" data-view="daily" data-i18n="viewDaily">Daily</button>
+      <button type="button" class="view-tab" data-view="weekly" data-i18n="viewWeekly">Weekly</button>
+      <button type="button" class="view-tab active" data-view="monthly" data-i18n="viewMonthly">Monthly</button>
+    </nav>
+
+    <section class="card">
+      <h2 style="font-size: 1.05rem;" data-i18n="startingBalanceTitle">Daily Starting Balance</h2>
+      <div class="balance-setting-row">
+        <label class="field">
+          <span data-i18n="balanceDateLabel">Effective Date</span>
+          <input type="date" id="balanceDateInput" />
+        </label>
+        <label class="field">
+          <span data-i18n="startingBalanceAmount">Starting Balance (৳)</span>
+          <input type="number" id="balanceOverrideInput" step="0.01" placeholder="0.00" />
+        </label>
+        <div class="balance-actions">
+          <button type="button" class="set-bal-btn" id="setBalanceBtn" data-i18n="setBalanceBtn">Set Balance</button>
+          <button type="button" class="clear-bal-btn" id="clearBalanceBtn" data-i18n="clearBalanceBtn" style="display:none;">Clear</button>
+        </div>
+      </div>
+      <div class="helper-text" id="balanceHintText"></div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="card">
+        <div class="stat-label" id="openingLabel">Starting Balance</div>
+        <div class="stat-value" id="openingBalance">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="incomeLabel">Monthly Income</div>
+        <div class="stat-value income-text" id="totalIncome">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="expenseLabel">Monthly Expense</div>
+        <div class="stat-value expense-text" id="totalExpense">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="savingsLabel">Monthly Savings</div>
+        <div class="stat-value savings-text" id="totalSavings">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="bankDepositLabel">Bank Deposit</div>
+        <div class="stat-value bank-deposit-text" id="totalBankDeposit">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="bankWithdrawalLabel">Bank Withdrawal</div>
+        <div class="stat-value bank-withdrawal-text" id="totalBankWithdrawal">৳ 0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="balanceLabel">Monthly Balance</div>
+        <div class="stat-value balance-text" id="netBalance">৳ 0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chart-header">
+        <h2 data-i18n="chartTitle">Income / Expense / Savings / Bank Chart</h2>
+        <div class="legend">
+          <span><i class="legend-dot" style="background: var(--income);"></i><span data-i18n="income">Income</span></span>
+          <span><i class="legend-dot" style="background: var(--expense);"></i><span data-i18n="expense">Expense</span></span>
+          <span><i class="legend-dot" style="background: var(--savings);"></i><span data-i18n="savings">Savings</span></span>
+          <span><i class="legend-dot" style="background: var(--bank-deposit);"></i><span data-i18n="bankDeposit">Bank Deposit</span></span>
+          <span><i class="legend-dot" style="background: var(--bank-withdrawal);"></i><span data-i18n="bankWithdrawal">Bank Withdrawal</span></span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="financeChart" height="260"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size: 1.05rem; margin-bottom: 12px;" data-i18n="addTransaction">Add Transaction</h2>
+      <form id="txForm">
+        <div class="full type-toggle">
+          <button type="button" class="type-btn income active" data-type="income" data-i18n="income">Income</button>
+          <button type="button" class="type-btn expense" data-type="expense" data-i18n="expense">Expense</button>
+          <button type="button" class="type-btn savings" data-type="savings" data-i18n="savings">Savings</button>
+          <button type="button" class="type-btn bank_deposit" data-type="bank_deposit" data-i18n="bankDeposit">Bank Deposit</button>
+          <button type="button" class="type-btn bank_withdrawal" data-type="bank_withdrawal" data-i18n="bankWithdrawal">Bank Withdrawal</button>
+        </div>
+        <label class="field">
+          <span data-i18n="amount">Amount (৳)</span>
+          <input type="number" id="amountInput" min="0.01" step="0.01" required placeholder="0.00" />
+        </label>
+        <label class="field">
+          <span data-i18n="date">Date</span>
+          <input type="date" id="dateInput" required />
+        </label>
+        <div class="bank-fields" id="bankFields">
+          <label class="field">
+            <span data-i18n="bankName">Bank Name</span>
+            <input type="text" id="bankNameInput" data-i18n-placeholder="bankNamePlaceholder" placeholder="e.g., Dutch-Bangla Bank, BRAC Bank" />
+          </label>
+          <label class="field">
+            <span data-i18n="bankRef">Account / Reference No.</span>
+            <input type="text" id="bankRefInput" data-i18n-placeholder="bankRefPlaceholder" placeholder="e.g., Last 4 digits or slip/ref no." />
+          </label>
+        </div>
+        <label class="field full">
+          <span data-i18n="descriptionOptional">Description (Optional)</span>
+          <input type="text" id="descInput" data-i18n-placeholder="descPlaceholder" placeholder="Optional note about this transaction" />
+        </label>
+        <button type="submit" class="submit-btn full" data-i18n="saveBtn">Save Transaction</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size: 1.05rem;" data-i18n="transactionsTitle">Transactions</h2>
+      <div class="tx-list" id="txList"></div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        appTitle: "Personal Finance Tracker",
+        langBtn: "বাংলা",
+        viewDaily: "Daily",
+        viewWeekly: "Weekly",
+        viewMonthly: "Monthly",
+        startingBalanceTitle: "Daily Starting Balance",
+        balanceDateLabel: "Effective Date",
+        startingBalanceAmount: "Starting Balance (৳)",
+        setBalanceBtn: "Set Balance",
+        clearBalanceBtn: "Clear",
+        balanceHint: "Set or adjust your starting balance for any date. Subsequent days automatically carry forward and adjust from this balance alongside income, expense, savings, bank deposit, and bank withdrawal.",
+        balanceSavedNote: "Saved starting balance for",
+        dailyOpening: "Opening Balance",
+        weeklyOpening: "Week Opening Balance",
+        monthlyOpening: "Month Opening Balance",
+        dailyIncome: "Daily Income",
+        dailyExpense: "Daily Expense",
+        dailySavings: "Daily Savings",
+        dailyBankDeposit: "Daily Bank Deposit",
+        dailyBankWithdrawal: "Daily Bank Withdrawal",
+        dailyBalance: "Daily Balance",
+        weeklyIncome: "Weekly Income",
+        weeklyExpense: "Weekly Expense",
+        weeklySavings: "Weekly Savings",
+        weeklyBankDeposit: "Weekly Bank Deposit",
+        weeklyBankWithdrawal: "Weekly Bank Withdrawal",
+        weeklyBalance: "Weekly Balance",
+        monthlyIncome: "Monthly Income",
+        monthlyExpense: "Monthly Expense",
+        monthlySavings: "Monthly Savings",
+        monthlyBankDeposit: "Monthly Bank Deposit",
+        monthlyBankWithdrawal: "Monthly Bank Withdrawal",
+        monthlyBalance: "Monthly Balance",
+        chartTitle: "Income / Expense / Savings / Bank Chart",
+        income: "Income",
+        expense: "Expense",
+        savings: "Savings",
+        bankDeposit: "Bank Deposit",
+        bankWithdrawal: "Bank Withdrawal",
+        bankName: "Bank Name",
+        bankNamePlaceholder: "e.g., Dutch-Bangla Bank, BRAC Bank",
+        bankRef: "Account / Reference No.",
+        bankRefPlaceholder: "e.g., Last 4 digits or slip/ref no.",
+        bankMetaPrefix: "Bank:",
+        refMetaPrefix: "Ref:",
+        addTransaction: "Add Transaction",
+        amount: "Amount (৳)",
+        date: "Date",
+        descriptionOptional: "Description (Optional)",
+        descPlaceholder: "Optional note about this transaction",
+        saveBtn: "Save Transaction",
+        transactionsTitle: "Transactions",
+        deleteBtn: "Delete",
+        noTransactionsDaily: "No transactions for today yet.",
+        noTransactionsWeekly: "No transactions for this week yet.",
+        noTransactionsMonthly: "No transactions for this month yet.",
+        chartEmpty: "Add income, expenses, savings, or bank transactions to see your chart.",
+        thisWeek: "This Week"
+      },
+      bn: {
+        appTitle: "ব্যক্তিগত আয়-ব্যয় হিসাব",
+        langBtn: "English",
+        viewDaily: "দৈনিক",
+        viewWeekly: "সাপ্তাহিক",
+        viewMonthly: "মাসিক",
+        startingBalanceTitle: "দৈনিক প্রারম্ভিক ব্যালেন্স",
+        balanceDateLabel: "কার্যকর তারিখ",
+        startingBalanceAmount: "প্রারম্ভিক ব্যালেন্স (৳)",
+        setBalanceBtn: "ব্যালেন্স সেট করুন",
+        clearBalanceBtn: "মুছুন",
+        balanceHint: "যেকোনো তারিখের প্রারম্ভিক ব্যালেন্স সেট বা পরিবর্তন করুন। পরবর্তী দিনগুলোতে আয়, ব্যয়, সঞ্চয়, ব্যাংক জমা ও ব্যাংক উত্তোলনের সাথে এই ব্যালেন্স স্বয়ংক্রিয়ভাবে যোগ/বিয়োগ হবে।",
+        balanceSavedNote: "সংরক্ষিত প্রারম্ভিক ব্যালেন্স:",
+        dailyOpening: "প্রারম্ভিক ব্যালেন্স",
+        weeklyOpening: "সপ্তাহের প্রারম্ভিক",
+        monthlyOpening: "মাসের প্রারম্ভিক",
+        dailyIncome: "আজকের আয়",
+        dailyExpense: "আজকের ব্যয়",
+        dailySavings: "আজকের সঞ্চয়",
+        dailyBankDeposit: "আজকের ব্যাংক জমা",
+        dailyBankWithdrawal: "আজকের ব্যাংক উত্তোলন",
+        dailyBalance: "আজকের ব্যালেন্স",
+        weeklyIncome: "সাপ্তাহিক আয়",
+        weeklyExpense: "সাপ্তাহিক ব্যয়",
+        weeklySavings: "সাপ্তাহিক সঞ্চয়",
+        weeklyBankDeposit: "সাপ্তাহিক ব্যাংক জমা",
+        weeklyBankWithdrawal: "সাপ্তাহিক ব্যাংক উত্তোলন",
+        weeklyBalance: "সাপ্তাহিক ব্যালেন্স",
+        monthlyIncome: "মাসিক আয়",
+        monthlyExpense: "মাসিক ব্যয়",
+        monthlySavings: "মাসিক সঞ্চয়",
+        monthlyBankDeposit: "মাসিক ব্যাংক জমা",
+        monthlyBankWithdrawal: "মাসিক ব্যাংক উত্তোলন",
+        monthlyBalance: "মাসিক ব্যালেন্স",
+        chartTitle: "আয় / ব্যয় / সঞ্চয় / ব্যাংক চার্ট",
+        income: "আয়",
+        expense: "ব্যয়",
+        savings: "সঞ্চয়",
+        bankDeposit: "ব্যাংক জমা",
+        bankWithdrawal: "ব্যাংক উত্তোলন",
+        bankName: "ব্যাংকের নাম",
+        bankNamePlaceholder: "যেমন: ডাচ-বাংলা ব্যাংক, ব্র্যাক ব্যাংক",
+        bankRef: "অ্যাকাউন্ট / রেফারেন্স নম্বর",
+        bankRefPlaceholder: "যেমন: শেষ ৪ সংখ্যা বা স্লিপ নম্বর",
+        bankMetaPrefix: "ব্যাংক:",
+        refMetaPrefix: "রেফ:",
+        addTransaction: "নতুন লেনদেন যোগ করুন",
+        amount: "পরিমাণ (৳)",
+        date: "তারিখ",
+        descriptionOptional: "বিবরণ (ঐচ্ছিক)",
+        descPlaceholder: "লেনদেন সম্পর্কে ঐচ্ছিক নোট লিখুন",
+        saveBtn: "সংরক্ষণ করুন",
+        transactionsTitle: "লেনদেনের তালিকা",
+        deleteBtn: "মুছুন",
+        noTransactionsDaily: "আজ এখনো কোনো লেনদেন নেই।",
+        noTransactionsWeekly: "এই সপ্তাহে এখনো কোনো লেনদেন নেই।",
+        noTransactionsMonthly: "এই মাসে এখনো কোনো লেনদেন নেই।",
+        chartEmpty: "চার্ট দেখতে আয়, ব্যয়, সঞ্চয় বা ব্যাংক লেনদেন যোগ করুন।",
+        thisWeek: "এই সপ্তাহ"
+      }
+    };
+
+    const STORAGE_KEY = "pf_simple_transactions_v1";
+    const LANG_KEY = "pf_simple_lang_v1";
+    const VIEW_KEY = "pf_simple_view_v1";
+    const BALANCE_OVERRIDES_KEY = "pf_simple_balance_overrides_v1";
+
+    let lang = localStorage.getItem(LANG_KEY) || "en";
+    let currentView = localStorage.getItem(VIEW_KEY) || "monthly";
+    let selectedType = "income";
+    let transactions = [];
+    let balanceOverrides = {};
+    try {
+      transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(transactions)) transactions = [];
+    } catch { transactions = []; }
+    try {
+      balanceOverrides = JSON.parse(localStorage.getItem(BALANCE_OVERRIDES_KEY) || "{}");
+      if (!balanceOverrides || typeof balanceOverrides !== "object" || Array.isArray(balanceOverrides)) {
+        balanceOverrides = {};
+      }
+    } catch { balanceOverrides = {}; }
+
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const toDateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const todayStr = toDateStr(today);
+    const currentMonthStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
+    const currentMonthStartStr = `${currentMonthStr}-01`;
+
+    function getWeekRange(baseDate) {
+      const start = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      start.setDate(start.getDate() - start.getDay());
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      return { startStr: toDateStr(start), endStr: toDateStr(end), start, end };
+    }
+
+    const weekRange = getWeekRange(today);
+
+    const dateInput = document.getElementById("dateInput");
+    const amountInput = document.getElementById("amountInput");
+    const descInput = document.getElementById("descInput");
+    const bankFields = document.getElementById("bankFields");
+    const bankNameInput = document.getElementById("bankNameInput");
+    const bankRefInput = document.getElementById("bankRefInput");
+    const balanceDateInput = document.getElementById("balanceDateInput");
+    const balanceOverrideInput = document.getElementById("balanceOverrideInput");
+    const setBalanceBtn = document.getElementById("setBalanceBtn");
+    const clearBalanceBtn = document.getElementById("clearBalanceBtn");
+    const balanceHintText = document.getElementById("balanceHintText");
+    const langToggle = document.getElementById("langToggle");
+    const txForm = document.getElementById("txForm");
+    const txList = document.getElementById("txList");
+    const canvas = document.getElementById("financeChart");
+    const currentPeriodLabel = document.getElementById("currentPeriodLabel");
+
+    dateInput.value = todayStr;
+    balanceDateInput.value = todayStr;
+
+    function isBankType(type) {
+      return type === "bank_deposit" || type === "bank_withdrawal";
+    }
+
+    function syncBankFieldsVisibility() {
+      bankFields.classList.toggle("visible", isBankType(selectedType));
+    }
+
+    function formatMoney(num) {
+      const locale = lang === "bn" ? "bn-BD" : "en-US";
+      const formatted = Number(num).toLocaleString(locale, { maximumFractionDigits: 2 });
+      return `৳ ${formatted}`;
+    }
+
+    function formatPeriodHeader() {
+      const locale = lang === "bn" ? "bn-BD" : "en-US";
+      const t = I18N[lang];
+      if (currentView === "daily") {
+        return today.toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      }
+      if (currentView === "weekly") {
+        const s = weekRange.start.toLocaleDateString(locale, { month: "short", day: "numeric" });
+        const e = weekRange.end.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
+        return `${t.thisWeek}: ${s} – ${e}`;
+      }
+      return today.toLocaleDateString(locale, { year: "numeric", month: "long" });
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function saveBalanceOverrides() {
+      localStorage.setItem(BALANCE_OVERRIDES_KEY, JSON.stringify(balanceOverrides));
+    }
+
+    function txNet(tx) {
+      if (tx.type === "income" || tx.type === "bank_withdrawal") return tx.amount;
+      return -tx.amount;
+    }
+
+    function getBalanceAtStartOfDate(targetDateStr) {
+      const overrideDates = Object.keys(balanceOverrides)
+        .filter((d) => d <= targetDateStr && Number.isFinite(Number(balanceOverrides[d])))
+        .sort();
+
+      let baseBalance = 0;
+      let startFromDate = null;
+      if (overrideDates.length > 0) {
+        const latest = overrideDates[overrideDates.length - 1];
+        baseBalance = Number(balanceOverrides[latest]);
+        startFromDate = latest;
+      }
+
+      let net = 0;
+      for (const tx of transactions) {
+        if (!tx.date) continue;
+        if (tx.date >= targetDateStr) continue;
+        if (startFromDate && tx.date < startFromDate) continue;
+        net += txNet(tx);
+      }
+      return baseBalance + net;
+    }
+
+    function syncBalanceControls() {
+      const t = I18N[lang];
+      const d = balanceDateInput.value || todayStr;
+      if (Object.prototype.hasOwnProperty.call(balanceOverrides, d)) {
+        balanceOverrideInput.value = balanceOverrides[d];
+        clearBalanceBtn.style.display = "inline-block";
+        balanceHintText.textContent = `${t.balanceSavedNote} ${d}: ${formatMoney(balanceOverrides[d])}. ${t.balanceHint}`;
+      } else {
+        balanceOverrideInput.value = "";
+        clearBalanceBtn.style.display = "none";
+        balanceHintText.textContent = t.balanceHint;
+      }
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      langToggle.textContent = t.langBtn;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (t[key]) el.placeholder = t[key];
+      });
+      render();
+    }
+
+    function getFilteredTransactions() {
+      return transactions
+        .filter((tx) => {
+          if (!tx.date) return false;
+          if (currentView === "daily") return tx.date === todayStr;
+          if (currentView === "weekly") return tx.date >= weekRange.startStr && tx.date <= weekRange.endStr;
+          return tx.date.startsWith(currentMonthStr);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    }
+
+    function drawChart(incomeTotal, expenseTotal, savingsTotal, bankDepositTotal, bankWithdrawalTotal) {
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(canvas.parentElement.clientWidth || 700, 480);
+      const height = 260;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+      const t = I18N[lang];
+
+      if (incomeTotal === 0 && expenseTotal === 0 && savingsTotal === 0 && bankDepositTotal === 0 && bankWithdrawalTotal === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(t.chartEmpty, width / 2, height / 2);
+        return;
+      }
+
+      const paddingLeft = 60;
+      const paddingRight = 24;
+      const paddingTop = 28;
+      const paddingBottom = 42;
+      const chartW = width - paddingLeft - paddingRight;
+      const chartH = height - paddingTop - paddingBottom;
+      const maxVal = Math.max(incomeTotal, expenseTotal, savingsTotal, bankDepositTotal, bankWithdrawalTotal, 1);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const y = paddingTop + (chartH * i) / 4;
+        const val = maxVal * (1 - i / 4);
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, y);
+        ctx.lineTo(width - paddingRight, y);
+        ctx.stroke();
+        ctx.fillText(Math.round(val).toLocaleString(lang === "bn" ? "bn-BD" : "en-US"), paddingLeft - 8, y + 4);
+      }
+
+      const bars = [
+        { label: t.income, value: incomeTotal, color: "#16a34a" },
+        { label: t.expense, value: expenseTotal, color: "#dc2626" },
+        { label: t.savings, value: savingsTotal, color: "#0284c7" },
+        { label: t.bankDeposit, value: bankDepositTotal, color: "#7c3aed" },
+        { label: t.bankWithdrawal, value: bankWithdrawalTotal, color: "#d97706" }
+      ];
+
+      const barWidth = Math.min(72, chartW / 7);
+      const gap = Math.min(36, chartW / 11);
+      const totalWidth = barWidth * bars.length + gap * (bars.length - 1);
+      const startX = paddingLeft + (chartW - totalWidth) / 2;
+
+      bars.forEach((bar, idx) => {
+        const x = startX + idx * (barWidth + gap);
+        const h = (bar.value / maxVal) * chartH;
+        const y = paddingTop + chartH - h;
+
+        ctx.fillStyle = bar.color;
+        ctx.fillRect(x, y, barWidth, h);
+
+        ctx.fillStyle = "#1a202c";
+        ctx.textAlign = "center";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(formatMoney(bar.value), x + barWidth / 2, y - 6);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(bar.label, x + barWidth / 2, height - 14);
+      });
+    }
+
+    function getTypeLabel(type, t) {
+      if (type === "income") return t.income;
+      if (type === "savings") return t.savings;
+      if (type === "bank_deposit") return t.bankDeposit;
+      if (type === "bank_withdrawal") return t.bankWithdrawal;
+      return t.expense;
+    }
+
+    function getTypeColorClass(type) {
+      if (type === "income") return "income-text";
+      if (type === "savings") return "savings-text";
+      if (type === "bank_deposit") return "bank-deposit-text";
+      if (type === "bank_withdrawal") return "bank-withdrawal-text";
+      return "expense-text";
+    }
+
+    function getTypeSign(type) {
+      if (type === "income" || type === "bank_withdrawal") return "+";
+      if (type === "savings" || type === "bank_deposit") return "";
+      return "-";
+    }
+
+    function render() {
+      const t = I18N[lang];
+      currentPeriodLabel.textContent = formatPeriodHeader();
+
+      document.querySelectorAll(".view-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.getAttribute("data-view") === currentView);
+      });
+
+      const prefix = currentView;
+      document.getElementById("openingLabel").textContent = t[prefix + "Opening"];
+      document.getElementById("incomeLabel").textContent = t[prefix + "Income"];
+      document.getElementById("expenseLabel").textContent = t[prefix + "Expense"];
+      document.getElementById("savingsLabel").textContent = t[prefix + "Savings"];
+      document.getElementById("bankDepositLabel").textContent = t[prefix + "BankDeposit"];
+      document.getElementById("bankWithdrawalLabel").textContent = t[prefix + "BankWithdrawal"];
+      document.getElementById("balanceLabel").textContent = t[prefix + "Balance"];
+
+      const periodStartStr =
+        currentView === "daily" ? todayStr :
+        currentView === "weekly" ? weekRange.startStr :
+        currentMonthStartStr;
+
+      const openingBalance = getBalanceAtStartOfDate(periodStartStr);
+
+      const filtered = getFilteredTransactions();
+      let incomeTotal = 0;
+      let expenseTotal = 0;
+      let savingsTotal = 0;
+      let bankDepositTotal = 0;
+      let bankWithdrawalTotal = 0;
+      for (const tx of filtered) {
+        if (tx.type === "income") incomeTotal += tx.amount;
+        else if (tx.type === "savings") savingsTotal += tx.amount;
+        else if (tx.type === "bank_deposit") bankDepositTotal += tx.amount;
+        else if (tx.type === "bank_withdrawal") bankWithdrawalTotal += tx.amount;
+        else expenseTotal += tx.amount;
+      }
+      const closingBalance = openingBalance + incomeTotal + bankWithdrawalTotal - expenseTotal - savingsTotal - bankDepositTotal;
+
+      document.getElementById("openingBalance").textContent = formatMoney(openingBalance);
+      document.getElementById("totalIncome").textContent = formatMoney(incomeTotal);
+      document.getElementById("totalExpense").textContent = formatMoney(expenseTotal);
+      document.getElementById("totalSavings").textContent = formatMoney(savingsTotal);
+      document.getElementById("totalBankDeposit").textContent = formatMoney(bankDepositTotal);
+      document.getElementById("totalBankWithdrawal").textContent = formatMoney(bankWithdrawalTotal);
+      const balEl = document.getElementById("netBalance");
+      balEl.textContent = formatMoney(closingBalance);
+      balEl.style.color = closingBalance < 0 ? "var(--expense)" : "var(--primary)";
+
+      syncBalanceControls();
+      syncBankFieldsVisibility();
+      drawChart(incomeTotal, expenseTotal, savingsTotal, bankDepositTotal, bankWithdrawalTotal);
+
+      txList.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        const emptyKey = currentView === "daily" ? "noTransactionsDaily" : currentView === "weekly" ? "noTransactionsWeekly" : "noTransactionsMonthly";
+        empty.textContent = t[emptyKey];
+        txList.appendChild(empty);
+        return;
+      }
+
+      for (const tx of filtered) {
+        const item = document.createElement("div");
+        item.className = "tx-item";
+
+        const left = document.createElement("div");
+        left.className = "tx-left";
+
+        const badge = document.createElement("span");
+        badge.className = `tx-badge ${tx.type}`;
+        badge.textContent = getTypeLabel(tx.type, t);
+        left.appendChild(badge);
+
+        if (tx.bankName || tx.bankRef) {
+          const meta = document.createElement("div");
+          meta.className = "tx-meta";
+          const parts = [];
+          if (tx.bankName) parts.push(`${t.bankMetaPrefix} ${tx.bankName}`);
+          if (tx.bankRef) parts.push(`${t.refMetaPrefix} ${tx.bankRef}`);
+          meta.textContent = parts.join(" · ");
+          left.appendChild(meta);
+        }
+
+        if (tx.description) {
+          const desc = document.createElement("div");
+          desc.className = "tx-desc";
+          desc.textContent = tx.description;
+          left.appendChild(desc);
+        }
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "tx-date";
+        dateEl.textContent = tx.date;
+        left.appendChild(dateEl);
+
+        const right = document.createElement("div");
+        right.className = "tx-right";
+
+        const amt = document.createElement("div");
+        const colorCls = getTypeColorClass(tx.type);
+        const sign = getTypeSign(tx.type);
+        amt.className = `tx-amount ${colorCls}`;
+        amt.textContent = `${sign ? sign + " " : ""}${formatMoney(tx.amount)}`;
+        right.appendChild(amt);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = t.deleteBtn;
+        del.addEventListener("click", () => {
+          transactions = transactions.filter((x) => x.id !== tx.id);
+          saveData();
+          render();
+        });
+        right.appendChild(del);
+
+        item.appendChild(left);
+        item.appendChild(right);
+        txList.appendChild(item);
+      }
+    }
+
+    balanceDateInput.addEventListener("change", syncBalanceControls);
+
+    setBalanceBtn.addEventListener("click", () => {
+      const d = balanceDateInput.value || todayStr;
+      const val = parseFloat(balanceOverrideInput.value);
+      if (!Number.isFinite(val)) return;
+      balanceOverrides[d] = val;
+      saveBalanceOverrides();
+      render();
+    });
+
+    clearBalanceBtn.addEventListener("click", () => {
+      const d = balanceDateInput.value || todayStr;
+      delete balanceOverrides[d];
+      saveBalanceOverrides();
+      render();
+    });
+
+    document.querySelectorAll(".view-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        currentView = tab.getAttribute("data-view");
+        localStorage.setItem(VIEW_KEY, currentView);
+        render();
+      });
+    });
+
+    document.querySelectorAll(".type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedType = btn.getAttribute("data-type");
+        document.querySelectorAll(".type-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        syncBankFieldsVisibility();
+      });
+    });
+
+    txForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(amountInput.value);
+      const date = dateInput.value;
+      if (!Number.isFinite(amount) || amount <= 0 || !date) return;
+
+      const entry = {
+        id: Date.now(),
+        type: selectedType,
+        amount,
+        date,
+        description: descInput.value.trim()
+      };
+      if (isBankType(selectedType)) {
+        entry.bankName = bankNameInput.value.trim();
+        entry.bankRef = bankRefInput.value.trim();
+      }
+      transactions.push(entry);
+      saveData();
+      amountInput.value = "";
+      descInput.value = "";
+      bankNameInput.value = "";
+      bankRefInput.value = "";
+      dateInput.value = todayStr;
+      render();
+    });
+
+    langToggle.addEventListener("click", () => {
+      lang = lang === "en" ? "bn" : "en";
+      localStorage.setItem(LANG_KEY, lang);
+      applyLanguage();
+    });
+    window.addEventListener("resize", render);
+
+    applyLanguage();
+  </script>
+</body>
+</html>
