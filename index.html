@@ -6,32 +6,32 @@
  <title>Personal Finance Tracker | ব্যক্তিগত হিসাব</title>
  <style>
  :root {
-  color-scheme: dark;
-  --bg: #070d1a;
-  --card: #0f172a;
-  --surface: #111c33;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --border: #1e293b;
-  --income: #4ade80;
-  --income-bg: rgba(34, 197, 94, 0.16);
-  --expense: #f87171;
-  --expense-bg: rgba(239, 68, 68, 0.16);
-  --savings: #38bdf8;
-  --savings-bg: rgba(56, 189, 248, 0.16);
-  --bank-deposit: #a78bfa;
-  --bank-deposit-bg: rgba(139, 92, 246, 0.18);
-  --bank-withdrawal: #fbbf24;
-  --bank-withdrawal-bg: rgba(245, 158, 11, 0.16);
-  --ewallet-deposit: #f472b6;
-  --ewallet-deposit-bg: rgba(236, 72, 153, 0.16);
-  --ewallet-withdrawal: #2dd4bf;
-  --ewallet-withdrawal-bg: rgba(20, 184, 166, 0.16);
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-soft: rgba(59, 130, 246, 0.16);
-  --radius: 14px;
-  --shadow: 0 4px 18px rgba(2, 6, 23, 0.55);
+ color-scheme: dark;
+ --bg: #070d1a;
+ --card: #0f172a;
+ --surface: #111c33;
+ --text: #e2e8f0;
+ --muted: #94a3b8;
+ --border: #1e293b;
+ --income: #4ade80;
+ --income-bg: rgba(34, 197, 94, 0.16);
+ --expense: #f87171;
+ --expense-bg: rgba(239, 68, 68, 0.16);
+ --savings: #38bdf8;
+ --savings-bg: rgba(56, 189, 248, 0.16);
+ --bank-deposit: #a78bfa;
+ --bank-deposit-bg: rgba(139, 92, 246, 0.18);
+ --bank-withdrawal: #fbbf24;
+ --bank-withdrawal-bg: rgba(245, 158, 11, 0.16);
+ --ewallet-deposit: #f472b6;
+ --ewallet-deposit-bg: rgba(236, 72, 153, 0.16);
+ --ewallet-withdrawal: #2dd4bf;
+ --ewallet-withdrawal-bg: rgba(20, 184, 166, 0.16);
+ --primary: #3b82f6;
+ --primary-hover: #2563eb;
+ --primary-soft: rgba(59, 130, 246, 0.16);
+ --radius: 14px;
+ --shadow: 0 4px 18px rgba(2, 6, 23, 0.55);
 }
  * { box-sizing: border-box; margin: 0; padding: 0; }
  body {
@@ -78,12 +78,12 @@
  flex-wrap: wrap;
  }
  select, input, button {
-  font: inherit;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  padding: 8px 12px;
-  background: var(--surface);
-  color: var(--text);
+ font: inherit;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ padding: 8px 12px;
+ background: var(--surface);
+ color: var(--text);
 }
  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
  .lang-btn {
@@ -460,7 +460,80 @@
  margin-top: 8px;
  min-height: 1.1em;
  }
- </style>
+ 
+  /* New multi-tab navigation & feature panels */
+  .view-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hidden-panel {
+    display: none !important;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    height: 10px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-top: 6px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+  .progress-bar-fill.ok { background: var(--income); }
+  .progress-bar-fill.warn { background: var(--bank-withdrawal); }
+  .progress-bar-fill.over { background: var(--expense); }
+  .feature-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .feature-row label.field { flex: 1 1 160px; }
+  .feature-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .feature-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .badge.ok { background: var(--income-bg); color: var(--income); }
+  .badge.warn { background: var(--bank-withdrawal-bg); color: var(--bank-withdrawal); }
+  .badge.over { background: var(--expense-bg); color: var(--expense); }
+
+</style>
 </head>
 <body>
  <div class="container">
@@ -479,9 +552,16 @@
  <button type="button" class="view-tab" data-view="daily" data-i18n="viewDaily">Daily</button>
  <button type="button" class="view-tab" data-view="weekly" data-i18n="viewWeekly">Weekly</button>
  <button type="button" class="view-tab active" data-view="monthly" data-i18n="viewMonthly">Monthly</button>
- </nav>
+      <button type="button" class="view-tab" data-view="reports" data-i18n="tabReports">Reports & Email</button>
+      <button type="button" class="view-tab" data-view="budget" data-i18n="tabBudget">Budget</button>
+      <button type="button" class="view-tab" data-view="goals" data-i18n="tabGoals">Goals</button>
+      <button type="button" class="view-tab" data-view="limits" data-i18n="tabLimits">Category Limits</button>
+      <button type="button" class="view-tab" data-view="backup" data-i18n="tabBackup">Backup</button>
+    </nav>
 
- <section class="card">
+ 
+<div id="mainDashboardPanel" class="tab-panel">
+<section class="card">
  <h2 style="font-size: 1.05rem;" data-i18n="startingBalanceTitle">Cash (Daily) Starting Balance</h2>
  <div class="balance-setting-row">
  <label class="field">
@@ -663,6 +743,9 @@
  <div class="tx-filter-status" id="txFilterStatus" style="display:none;"></div>
  <div class="tx-list" id="txList"></div>
  </section>
+</div>
+<div id="reportsPanel" class="tab-panel hidden-panel">
+
 
  <section class="card" id="monthlyHistoryCard">
  <div class="tx-header">
@@ -695,6 +778,108 @@
  <div class="helper-text" data-i18n="emailNotifyHint">Preferences are saved locally in your browser. Clicking Email Summary opens your email app with the pre-filled monthly report.</div>
  <div class="email-status" id="emailStatusMsg"></div>
  </section>
+
+</div>
+
+<div id="budgetPanel" class="tab-panel hidden-panel">
+  <section class="card">
+    <h2 style="font-size: 1.05rem;">Monthly Budget Tracking</h2>
+    <div class="helper-text">Set your overall monthly income/expense budget and track current month spending in real time.</div>
+    <div class="feature-row">
+      <label class="field">
+        <span>Monthly Expense Budget (৳)</span>
+        <input type="number" id="monthlyBudgetInput" min="0" step="0.01" placeholder="e.g., 25000" />
+      </label>
+      <label class="field">
+        <span>Monthly Savings Target (৳)</span>
+        <input type="number" id="monthlySavingsBudgetInput" min="0" step="0.01" placeholder="e.g., 5000" />
+      </label>
+      <div class="balance-actions">
+        <button type="button" class="set-bal-btn" id="saveBudgetBtn">Save Budget</button>
+      </div>
+    </div>
+    <div id="budgetStatusList" class="feature-list"></div>
+  </section>
+</div>
+
+<div id="goalsPanel" class="tab-panel hidden-panel">
+  <section class="card">
+    <h2 style="font-size: 1.05rem;">Goal Setting</h2>
+    <div class="helper-text">Create financial goals and track your progress toward each target.</div>
+    <form id="goalForm" class="feature-row">
+      <label class="field">
+        <span>Goal Name</span>
+        <input type="text" id="goalNameInput" required placeholder="e.g., Emergency Fund, New Laptop" />
+      </label>
+      <label class="field">
+        <span>Target Amount (৳)</span>
+        <input type="number" id="goalTargetInput" min="1" step="0.01" required placeholder="50000" />
+      </label>
+      <label class="field">
+        <span>Saved So Far (৳)</span>
+        <input type="number" id="goalSavedInput" min="0" step="0.01" value="0" />
+      </label>
+      <label class="field">
+        <span>Target Date</span>
+        <input type="date" id="goalDeadlineInput" />
+      </label>
+      <div class="balance-actions">
+        <button type="submit" class="set-bal-btn">Add Goal</button>
+      </div>
+    </form>
+    <div id="goalsList" class="feature-list"></div>
+  </section>
+</div>
+
+<div id="limitsPanel" class="tab-panel hidden-panel">
+  <section class="card">
+    <h2 style="font-size: 1.05rem;">Category Expense Limits</h2>
+    <div class="helper-text">Set monthly spending limits per transaction category and monitor alerts when nearing or exceeding a limit.</div>
+    <form id="limitForm" class="feature-row">
+      <label class="field">
+        <span>Category</span>
+        <select id="limitCategoryInput">
+          <option value="expense">Expense</option>
+          <option value="savings">Savings</option>
+          <option value="bank_deposit">Bank Deposit</option>
+          <option value="bank_withdrawal">Bank Withdrawal</option>
+          <option value="ewallet_deposit">E-wallet Deposit</option>
+          <option value="ewallet_withdrawal">E-wallet Withdrawal</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Monthly Limit (৳)</span>
+        <input type="number" id="limitAmountInput" min="1" step="0.01" required placeholder="10000" />
+      </label>
+      <div class="balance-actions">
+        <button type="submit" class="set-bal-btn">Save Limit</button>
+      </div>
+    </form>
+    <div id="limitsList" class="feature-list"></div>
+  </section>
+</div>
+
+<div id="backupPanel" class="tab-panel hidden-panel">
+  <section class="card">
+    <h2 style="font-size: 1.05rem;">Automatic Backup</h2>
+    <div class="helper-text">Automatically snapshot all transactions, balances, budgets, goals, and limits in browser storage and export/restore JSON backups.</div>
+    <label class="email-toggle-row" style="margin-top: 12px;">
+      <input type="checkbox" id="autoBackupEnabledInput" checked />
+      <span>Enable automatic local backup on every change</span>
+    </label>
+    <div class="feature-row">
+      <button type="button" class="set-bal-btn" id="runBackupNowBtn">Backup Now</button>
+      <button type="button" class="export-btn" id="downloadBackupJsonBtn">Download Backup (JSON)</button>
+      <label class="export-btn" style="cursor:pointer; display:inline-flex; align-items:center;">
+        Restore from JSON
+        <input type="file" id="restoreBackupFileInput" accept="application/json,.json" style="display:none;" />
+      </label>
+    </div>
+    <div id="backupStatusText" class="helper-text"></div>
+    <div id="backupSnapshotsList" class="feature-list"></div>
+  </section>
+</div>
+
  </div>
 
  <script>
@@ -1210,10 +1395,10 @@
 
  function htmlEscape(value) {
  return String(value == null ? "" : value)
- .replace(/&/g, "&amp;")
- .replace(/</g, "&lt;")
- .replace(/>/g, "&gt;")
- .replace(/"/g, "&quot;");
+ .replace(/&/g, "\&amp;")
+ .replace(/</g, "\&lt;")
+ .replace(/>/g, "\&gt;")
+ .replace(/"/g, "\&quot;");
  }
 
  function getExportRows() {
@@ -1440,7 +1625,7 @@
  `${t.ewalletWithdrawal}: ${formatMoney(row.ewalletWithdrawal)}`,
  `${t.closingShort}: ${formatMoney(row.closing)}`
  ];
- const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+ const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}\&body=${encodeURIComponent(bodyLines.join("\n"))}`;
  window.location.href = mailtoUrl;
  }
 
