@@ -292,6 +292,60 @@
  }
  .submit-btn:hover { background: var(--primary-hover); }
 
+ .tx-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 10px;
+ }
+ .export-actions {
+ display: flex;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+ .export-btn {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ color: var(--text);
+ padding: 7px 12px;
+ font-size: 0.85rem;
+ }
+ .export-btn:hover {
+ background: var(--primary-soft);
+ border-color: rgba(96, 165, 250, 0.45);
+ color: var(--primary);
+ }
+ .tx-filters {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px;
+ margin-top: 12px;
+ align-items: center;
+ }
+ .tx-filters input[type="search"] {
+ flex: 1 1 200px;
+ }
+ .tx-filters select {
+ flex: 1 1 170px;
+ }
+ .filter-reset-btn {
+ background: transparent;
+ border: 1px solid var(--border);
+ color: var(--muted);
+ padding: 8px 12px;
+ font-size: 0.85rem;
+ }
+ .filter-reset-btn:hover {
+ color: var(--text);
+ border-color: var(--muted);
+ }
+ .tx-filter-status {
+ font-size: 0.8rem;
+ color: var(--muted);
+ margin-top: 8px;
+ }
+
  .tx-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
  .tx-item {
  display: flex;
@@ -348,6 +402,12 @@
  gap: 6px;
  margin-bottom: 10px;
  }
+ .history-card-meta {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
  .history-month { font-size: 0.98rem; font-weight: 700; }
  .history-count { font-size: 0.8rem; color: var(--muted); }
  .history-grid {
@@ -358,6 +418,48 @@
  }
  .history-metric-label { color: var(--muted); font-size: 0.76rem; }
  .history-metric-val { font-weight: 700; }
+ .history-mini-btn {
+ background: transparent;
+ border: 1px solid var(--border);
+ color: var(--text);
+ padding: 4px 9px;
+ font-size: 0.76rem;
+ border-radius: 8px;
+ }
+ .history-mini-btn:hover {
+ background: var(--primary-soft);
+ border-color: rgba(96, 165, 250, 0.45);
+ color: var(--primary);
+ }
+ .email-settings-row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: flex-end;
+ gap: 10px;
+ margin-top: 10px;
+ }
+ .email-settings-row label.field {
+ flex: 1 1 220px;
+ }
+ .email-toggle-row {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 10px;
+ font-size: 0.88rem;
+ color: var(--text);
+ }
+ .email-toggle-row input[type="checkbox"] {
+ width: 16px;
+ height: 16px;
+ accent-color: var(--primary);
+ }
+ .email-status {
+ font-size: 0.8rem;
+ color: var(--income);
+ margin-top: 8px;
+ min-height: 1.1em;
+ }
  </style>
 </head>
 <body>
@@ -537,14 +639,61 @@
  </section>
 
  <section class="card">
+ <div class="tx-header">
  <h2 style="font-size: 1.05rem;" data-i18n="transactionsTitle">Transactions</h2>
+ <div class="export-actions">
+ <button type="button" class="export-btn" id="exportCsvBtn" data-i18n="exportCsvBtn">Export CSV</button>
+ <button type="button" class="export-btn" id="exportExcelBtn" data-i18n="exportExcelBtn">Export Excel</button>
+ </div>
+ </div>
+ <div class="tx-filters">
+ <input type="search" id="txSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search by description, bank, e-wallet, ref, or date..." />
+ <select id="txCategoryFilter" aria-label="Filter by category">
+ <option value="all" data-i18n="allCategories">All Categories</option>
+ <option value="income" data-i18n="income">Revenue</option>
+ <option value="expense" data-i18n="expense">Expense</option>
+ <option value="savings" data-i18n="savings">Savings</option>
+ <option value="bank_deposit" data-i18n="bankDeposit">Bank Deposit</option>
+ <option value="bank_withdrawal" data-i18n="bankWithdrawal">Bank Withdrawal</option>
+ <option value="ewallet_deposit" data-i18n="ewalletDeposit">E-wallet Deposit</option>
+ <option value="ewallet_withdrawal" data-i18n="ewalletWithdrawal">E-wallet Withdrawal</option>
+ </select>
+ <button type="button" class="filter-reset-btn" id="txFilterResetBtn" data-i18n="resetFilterBtn">Reset</button>
+ </div>
+ <div class="tx-filter-status" id="txFilterStatus" style="display:none;"></div>
  <div class="tx-list" id="txList"></div>
  </section>
 
  <section class="card" id="monthlyHistoryCard">
+ <div class="tx-header">
  <h2 style="font-size: 1.05rem;" data-i18n="monthlyHistoryTitle">Monthly History (All Past Months)</h2>
+ <div class="export-actions">
+ <button type="button" class="export-btn" id="downloadMonthlySummaryCsvBtn" data-i18n="downloadSummaryCsvBtn">Summary CSV</button>
+ <button type="button" class="export-btn" id="downloadMonthlySummaryExcelBtn" data-i18n="downloadSummaryExcelBtn">Summary Excel</button>
+ </div>
+ </div>
  <div class="helper-text" data-i18n="monthlyHistoryHint">Complete archive of every month with recorded transactions, with no limits.</div>
  <div class="history-list" id="monthlyHistoryList"></div>
+ </section>
+
+ <section class="card" id="emailNotifyCard">
+ <h2 style="font-size: 1.05rem;" data-i18n="emailNotifyTitle">Email Notification Options</h2>
+ <div class="email-settings-row">
+ <label class="field">
+ <span data-i18n="notifyEmailLabel">Notification Email Address</span>
+ <input type="email" id="notifyEmailInput" data-i18n-placeholder="notifyEmailPlaceholder" placeholder="name@example.com" />
+ </label>
+ <div class="balance-actions">
+ <button type="button" class="set-bal-btn" id="saveEmailSettingsBtn" data-i18n="saveEmailBtn">Save Email Settings</button>
+ <button type="button" class="export-btn" id="emailCurrentSummaryBtn" data-i18n="emailSummaryBtn">Email Current Month Summary</button>
+ </div>
+ </div>
+ <label class="email-toggle-row">
+ <input type="checkbox" id="notifyEnabledInput" />
+ <span data-i18n="notifyToggleLabel">Enable monthly summary email reminder preference</span>
+ </label>
+ <div class="helper-text" data-i18n="emailNotifyHint">Preferences are saved locally in your browser. Clicking Email Summary opens your email app with the pre-filled monthly report.</div>
+ <div class="email-status" id="emailStatusMsg"></div>
  </section>
  </div>
 
@@ -621,6 +770,23 @@
  descPlaceholder: "Optional note about this transaction",
  saveBtn: "Save Transaction",
  transactionsTitle: "Transactions",
+ exportCsvBtn: "Export CSV",
+ exportExcelBtn: "Export Excel",
+ searchPlaceholder: "Search by description, bank, e-wallet, ref, or date...",
+ allCategories: "All Categories",
+ resetFilterBtn: "Reset",
+ noMatchingTransactions: "No transactions match your search or filter.",
+ noDataToExport: "No transactions available to export.",
+ showingCount: "Showing",
+ ofCount: "of",
+ colDate: "Date",
+ colCategory: "Category",
+ colAmount: "Amount (৳)",
+ colProvider: "Bank / E-wallet",
+ colRef: "Account / Ref / TrxID",
+ colDescription: "Description",
+ colMonth: "Month",
+ colTxCount: "Transactions",
  deleteBtn: "Delete",
  noTransactionsDaily: "No transactions for today yet.",
  noTransactionsWeekly: "No transactions for this week yet.",
@@ -633,7 +799,20 @@
  openingShort: "Opening",
  closingShort: "Closing",
  transactionsCount: "transactions",
- transactionCount: "transaction"
+ transactionCount: "transaction",
+ downloadSummaryCsvBtn: "Summary CSV",
+ downloadSummaryExcelBtn: "Summary Excel",
+ monthCsvBtn: "CSV",
+ monthEmailBtn: "Email",
+ emailNotifyTitle: "Email Notification Options",
+ notifyEmailLabel: "Notification Email Address",
+ notifyEmailPlaceholder: "name@example.com",
+ saveEmailBtn: "Save Email Settings",
+ emailSummaryBtn: "Email Current Month Summary",
+ notifyToggleLabel: "Enable monthly summary email reminder preference",
+ emailNotifyHint: "Preferences are saved locally in your browser. Clicking Email Summary opens your email app with the pre-filled monthly report.",
+ emailSavedMsg: "Email notification settings saved.",
+ emailMissingAlert: "Please enter a valid email address first."
  },
  bn: {
  appTitle: "ব্যক্তিগত আয়-ব্যয় হিসাব",
@@ -706,6 +885,23 @@
  descPlaceholder: "লেনদেন সম্পর্কে ঐচ্ছিক নোট লিখুন",
  saveBtn: "সংরক্ষণ করুন",
  transactionsTitle: "লেনদেনের তালিকা",
+ exportCsvBtn: "CSV এক্সপোর্ট",
+ exportExcelBtn: "Excel এক্সপোর্ট",
+ searchPlaceholder: "বিবরণ, ব্যাংক, ই-ওয়ালেট, রেফ বা তারিখ দিয়ে খুঁজুন...",
+ allCategories: "সকল ক্যাটাগরি",
+ resetFilterBtn: "রিসেট",
+ noMatchingTransactions: "সার্চ বা ফিল্টারের সাথে মিল থাকা কোনো লেনদেন পাওয়া যায়নি।",
+ noDataToExport: "এক্সপোর্ট করার মতো কোনো লেনদেন নেই।",
+ showingCount: "দেখানো হচ্ছে",
+ ofCount: "এর মধ্যে",
+ colDate: "তারিখ",
+ colCategory: "ক্যাটাগরি",
+ colAmount: "পরিমাণ (৳)",
+ colProvider: "ব্যাংক / ই-ওয়ালেট",
+ colRef: "অ্যাকাউন্ট / রেফ / TrxID",
+ colDescription: "বিবরণ",
+ colMonth: "মাস",
+ colTxCount: "লেনদেন সংখ্যা",
  deleteBtn: "মুছুন",
  noTransactionsDaily: "আজ এখনো কোনো লেনদেন নেই।",
  noTransactionsWeekly: "এই সপ্তাহে এখনো কোনো লেনদেন নেই।",
@@ -718,7 +914,20 @@
  openingShort: "প্রারম্ভিক",
  closingShort: "সমাপনী",
  transactionsCount: "টি লেনদেন",
- transactionCount: "টি লেনদেন"
+ transactionCount: "টি লেনদেন",
+ downloadSummaryCsvBtn: "সামারি CSV",
+ downloadSummaryExcelBtn: "সামারি Excel",
+ monthCsvBtn: "CSV",
+ monthEmailBtn: "ইমেইল",
+ emailNotifyTitle: "ইমেইল নোটিফিকেশন অপশন",
+ notifyEmailLabel: "নোটিফিকেশন ইমেইল ঠিকানা",
+ notifyEmailPlaceholder: "name@example.com",
+ saveEmailBtn: "ইমেইল সেটিংস সেভ করুন",
+ emailSummaryBtn: "চলতি মাসের সামারি ইমেইল করুন",
+ notifyToggleLabel: "মাসিক সামারি ইমেইল রিমাইন্ডার অপশন চালু রাখুন",
+ emailNotifyHint: "এই সেটিংস ব্রাউজারে লোকালি সংরক্ষিত থাকে। ইমেইল সামারি বাটনে ক্লিক করলে আপনার ইমেইল অ্যাপে মাসিক রিপোর্টসহ খুলে যাবে।",
+ emailSavedMsg: "ইমেইল নোটিফিকেশন সেটিংস সংরক্ষিত হয়েছে।",
+ emailMissingAlert: "অনুগ্রহ করে প্রথমে একটি সঠিক ইমেইল ঠিকানা দিন।"
  }
  };
 
@@ -727,6 +936,8 @@
  const VIEW_KEY = "pf_simple_view_v1";
  const BALANCE_OVERRIDES_KEY = "pf_simple_balance_overrides_v1";
  const BANK_BALANCE_OVERRIDES_KEY = "pf_simple_bank_balance_overrides_v1";
+ const NOTIFY_EMAIL_KEY = "pf_simple_notify_email_v1";
+ const NOTIFY_ENABLED_KEY = "pf_simple_notify_enabled_v1";
 
  let lang = localStorage.getItem(LANG_KEY) || "en";
  let currentView = localStorage.getItem(VIEW_KEY) || "monthly";
@@ -789,13 +1000,28 @@
  const langToggle = document.getElementById("langToggle");
  const txForm = document.getElementById("txForm");
  const txList = document.getElementById("txList");
+ const txSearchInput = document.getElementById("txSearchInput");
+ const txCategoryFilter = document.getElementById("txCategoryFilter");
+ const txFilterResetBtn = document.getElementById("txFilterResetBtn");
+ const txFilterStatus = document.getElementById("txFilterStatus");
+ const exportCsvBtn = document.getElementById("exportCsvBtn");
+ const exportExcelBtn = document.getElementById("exportExcelBtn");
+ const downloadMonthlySummaryCsvBtn = document.getElementById("downloadMonthlySummaryCsvBtn");
+ const downloadMonthlySummaryExcelBtn = document.getElementById("downloadMonthlySummaryExcelBtn");
  const monthlyHistoryList = document.getElementById("monthlyHistoryList");
+ const notifyEmailInput = document.getElementById("notifyEmailInput");
+ const notifyEnabledInput = document.getElementById("notifyEnabledInput");
+ const saveEmailSettingsBtn = document.getElementById("saveEmailSettingsBtn");
+ const emailCurrentSummaryBtn = document.getElementById("emailCurrentSummaryBtn");
+ const emailStatusMsg = document.getElementById("emailStatusMsg");
  const canvas = document.getElementById("financeChart");
  const currentPeriodLabel = document.getElementById("currentPeriodLabel");
 
  dateInput.value = todayStr;
  balanceDateInput.value = todayStr;
  bankBalanceDateInput.value = todayStr;
+ notifyEmailInput.value = localStorage.getItem(NOTIFY_EMAIL_KEY) || "";
+ notifyEnabledInput.checked = localStorage.getItem(NOTIFY_ENABLED_KEY) === "true";
 
  function isBankType(type) {
  return type === "bank_deposit" || type === "bank_withdrawal";
@@ -956,6 +1182,268 @@
  .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
  }
 
+ function applySearchAndCategoryFilter(list) {
+ const query = (txSearchInput.value || "").trim().toLowerCase();
+ const category = txCategoryFilter.value || "all";
+ const t = I18N[lang];
+ return list.filter((tx) => {
+ if (category !== "all" && tx.type !== category) return false;
+ if (!query) return true;
+ const haystack = [
+ tx.date || "",
+ getTypeLabel(tx.type, t),
+ String(tx.amount || ""),
+ tx.bankName || "",
+ tx.bankRef || "",
+ tx.ewalletProvider || "",
+ tx.ewalletRef || "",
+ tx.description || ""
+ ].join(" ").toLowerCase();
+ return haystack.includes(query);
+ });
+ }
+
+ function csvEscape(value) {
+ const str = String(value == null ? "" : value);
+ return '"' + str.replace(/"/g, '""') + '"';
+ }
+
+ function htmlEscape(value) {
+ return String(value == null ? "" : value)
+ .replace(/&/g, "&amp;")
+ .replace(/</g, "&lt;")
+ .replace(/>/g, "&gt;")
+ .replace(/"/g, "&quot;");
+ }
+
+ function getExportRows() {
+ const t = I18N[lang];
+ const periodList = getFilteredTransactions();
+ const displayed = applySearchAndCategoryFilter(periodList);
+ return displayed.map((tx) => ({
+ date: tx.date || "",
+ category: getTypeLabel(tx.type, t),
+ amount: Number(tx.amount || 0).toFixed(2),
+ provider: tx.bankName || tx.ewalletProvider || "",
+ ref: tx.bankRef || tx.ewalletRef || "",
+ description: tx.description || ""
+ }));
+ }
+
+ function triggerDownload(blob, filename) {
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
+
+ function exportCSV() {
+ const t = I18N[lang];
+ const rows = getExportRows();
+ if (rows.length === 0) {
+ alert(t.noDataToExport);
+ return;
+ }
+ const headers = [t.colDate, t.colCategory, t.colAmount, t.colProvider, t.colRef, t.colDescription];
+ const lines = [headers.map(csvEscape).join(",")];
+ for (const r of rows) {
+ lines.push([r.date, r.category, r.amount, r.provider, r.ref, r.description].map(csvEscape).join(","));
+ }
+ const csvContent = "\uFEFF" + lines.join("\r\n");
+ const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+ triggerDownload(blob, `finance-tracker-${currentView}-${todayStr}.csv`);
+ }
+
+ function exportExcel() {
+ const t = I18N[lang];
+ const rows = getExportRows();
+ if (rows.length === 0) {
+ alert(t.noDataToExport);
+ return;
+ }
+ const headers = [t.colDate, t.colCategory, t.colAmount, t.colProvider, t.colRef, t.colDescription];
+ const headerHtml = "<tr>" + headers.map((h) => `<th style="background:#1e293b;color:#fff;padding:6px;border:1px solid #94a3b8;">${htmlEscape(h)}</th>`).join("") + "</tr>";
+ const bodyHtml = rows.map((r) =>
+ "<tr>" +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.date)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.category)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(r.amount)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.provider)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.ref)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.description)}</td>` +
+ "</tr>"
+ ).join("");
+ const excelDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead>${headerHtml}</thead><tbody>${bodyHtml}</tbody></table></body></html>`;
+ const blob = new Blob(["\uFEFF" + excelDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+ triggerDownload(blob, `finance-tracker-${currentView}-${todayStr}.xls`);
+ }
+
+ function buildMonthlySummaryRows(targetMonthKey) {
+ const buckets = new Map();
+ for (const tx of transactions) {
+ if (!tx.date || tx.date.length < 7) continue;
+ const monthKey = tx.date.slice(0, 7);
+ if (targetMonthKey && monthKey !== targetMonthKey) continue;
+ if (!buckets.has(monthKey)) {
+ buckets.set(monthKey, {
+ income: 0,
+ expense: 0,
+ savings: 0,
+ bankDeposit: 0,
+ bankWithdrawal: 0,
+ ewalletDeposit: 0,
+ ewalletWithdrawal: 0,
+ count: 0
+ });
+ }
+ const b = buckets.get(monthKey);
+ b.count += 1;
+ if (tx.type === "income") b.income += tx.amount;
+ else if (tx.type === "savings") b.savings += tx.amount;
+ else if (tx.type === "bank_deposit") b.bankDeposit += tx.amount;
+ else if (tx.type === "bank_withdrawal") b.bankWithdrawal += tx.amount;
+ else if (tx.type === "ewallet_deposit") b.ewalletDeposit += tx.amount;
+ else if (tx.type === "ewallet_withdrawal") b.ewalletWithdrawal += tx.amount;
+ else b.expense += tx.amount;
+ }
+ const monthKeys = Array.from(buckets.keys()).sort((a, b) => b.localeCompare(a));
+ return monthKeys.map((monthKey) => {
+ const b = buckets.get(monthKey);
+ const opening = getBalanceAtStartOfDate(`${monthKey}-01`);
+ const closing = opening + b.income + b.bankWithdrawal + b.ewalletWithdrawal - b.expense - b.savings - b.bankDeposit - b.ewalletDeposit;
+ return { monthKey, label: formatMonthLabel(monthKey), opening, closing, ...b };
+ });
+ }
+
+ function exportMonthlySummaryCSV(targetMonthKey) {
+ const t = I18N[lang];
+ const rows = buildMonthlySummaryRows(targetMonthKey);
+ if (rows.length === 0) {
+ alert(t.noDataToExport);
+ return;
+ }
+ const headers = [
+ t.colMonth,
+ t.colTxCount,
+ t.openingShort,
+ t.income,
+ t.expense,
+ t.savings,
+ t.bankDeposit,
+ t.bankWithdrawal,
+ t.ewalletDeposit,
+ t.ewalletWithdrawal,
+ t.closingShort
+ ];
+ const lines = [headers.map(csvEscape).join(",")];
+ for (const r of rows) {
+ lines.push([
+ r.label,
+ r.count,
+ Number(r.opening).toFixed(2),
+ Number(r.income).toFixed(2),
+ Number(r.expense).toFixed(2),
+ Number(r.savings).toFixed(2),
+ Number(r.bankDeposit).toFixed(2),
+ Number(r.bankWithdrawal).toFixed(2),
+ Number(r.ewalletDeposit).toFixed(2),
+ Number(r.ewalletWithdrawal).toFixed(2),
+ Number(r.closing).toFixed(2)
+ ].map(csvEscape).join(","));
+ }
+ const csvContent = "\uFEFF" + lines.join("\r\n");
+ const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+ const suffix = targetMonthKey || "all-months";
+ triggerDownload(blob, `monthly-summary-${suffix}.csv`);
+ }
+
+ function exportMonthlySummaryExcel(targetMonthKey) {
+ const t = I18N[lang];
+ const rows = buildMonthlySummaryRows(targetMonthKey);
+ if (rows.length === 0) {
+ alert(t.noDataToExport);
+ return;
+ }
+ const headers = [
+ t.colMonth,
+ t.colTxCount,
+ t.openingShort,
+ t.income,
+ t.expense,
+ t.savings,
+ t.bankDeposit,
+ t.bankWithdrawal,
+ t.ewalletDeposit,
+ t.ewalletWithdrawal,
+ t.closingShort
+ ];
+ const headerHtml = "<tr>" + headers.map((h) => `<th style="background:#1e293b;color:#fff;padding:6px;border:1px solid #94a3b8;">${htmlEscape(h)}</th>`).join("") + "</tr>";
+ const bodyHtml = rows.map((r) =>
+ "<tr>" +
+ `<td style="padding:5px;border:1px solid #cbd5e1;">${htmlEscape(r.label)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(r.count)}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.opening).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.income).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.expense).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.savings).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.bankDeposit).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.bankWithdrawal).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.ewalletDeposit).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.ewalletWithdrawal).toFixed(2))}</td>` +
+ `<td style="padding:5px;border:1px solid #cbd5e1;text-align:right;">${htmlEscape(Number(r.closing).toFixed(2))}</td>` +
+ "</tr>"
+ ).join("");
+ const excelDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead>${headerHtml}</thead><tbody>${bodyHtml}</tbody></table></body></html>`;
+ const blob = new Blob(["\uFEFF" + excelDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+ const suffix = targetMonthKey || "all-months";
+ triggerDownload(blob, `monthly-summary-${suffix}.xls`);
+ }
+
+ function emailMonthlySummary(targetMonthKey) {
+ const t = I18N[lang];
+ const email = (notifyEmailInput.value || "").trim();
+ if (!email || !email.includes("@")) {
+ alert(t.emailMissingAlert);
+ notifyEmailInput.focus();
+ return;
+ }
+ const rows = buildMonthlySummaryRows(targetMonthKey);
+ const row = rows[0] || {
+ monthKey: targetMonthKey || currentMonthStr,
+ label: formatMonthLabel(targetMonthKey || currentMonthStr),
+ count: 0,
+ opening: getBalanceAtStartOfDate(`${targetMonthKey || currentMonthStr}-01`),
+ income: 0,
+ expense: 0,
+ savings: 0,
+ bankDeposit: 0,
+ bankWithdrawal: 0,
+ ewalletDeposit: 0,
+ ewalletWithdrawal: 0,
+ closing: getBalanceAtStartOfDate(`${targetMonthKey || currentMonthStr}-01`)
+ };
+ const subject = `${t.appTitle} - ${row.label}`;
+ const bodyLines = [
+ `${t.appTitle} (${row.label})`,
+ `${t.colTxCount}: ${row.count}`,
+ `${t.openingShort}: ${formatMoney(row.opening)}`,
+ `${t.income}: ${formatMoney(row.income)}`,
+ `${t.expense}: ${formatMoney(row.expense)}`,
+ `${t.savings}: ${formatMoney(row.savings)}`,
+ `${t.bankDeposit}: ${formatMoney(row.bankDeposit)}`,
+ `${t.bankWithdrawal}: ${formatMoney(row.bankWithdrawal)}`,
+ `${t.ewalletDeposit}: ${formatMoney(row.ewalletDeposit)}`,
+ `${t.ewalletWithdrawal}: ${formatMoney(row.ewalletWithdrawal)}`,
+ `${t.closingShort}: ${formatMoney(row.closing)}`
+ ];
+ const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+ window.location.href = mailtoUrl;
+ }
+
  function drawChart(incomeTotal, expenseTotal, savingsTotal, bankDepositTotal, bankWithdrawalTotal, ewalletDepositTotal, ewalletWithdrawalTotal) {
  const ctx = canvas.getContext("2d");
  const dpr = window.devicePixelRatio || 1;
@@ -1065,35 +1553,8 @@
  const t = I18N[lang];
  monthlyHistoryList.innerHTML = "";
 
- const buckets = new Map();
- for (const tx of transactions) {
- if (!tx.date || tx.date.length < 7) continue;
- const monthKey = tx.date.slice(0, 7);
- if (!buckets.has(monthKey)) {
- buckets.set(monthKey, {
- income: 0,
- expense: 0,
- savings: 0,
- bankDeposit: 0,
- bankWithdrawal: 0,
- ewalletDeposit: 0,
- ewalletWithdrawal: 0,
- count: 0
- });
- }
- const b = buckets.get(monthKey);
- b.count += 1;
- if (tx.type === "income") b.income += tx.amount;
- else if (tx.type === "savings") b.savings += tx.amount;
- else if (tx.type === "bank_deposit") b.bankDeposit += tx.amount;
- else if (tx.type === "bank_withdrawal") b.bankWithdrawal += tx.amount;
- else if (tx.type === "ewallet_deposit") b.ewalletDeposit += tx.amount;
- else if (tx.type === "ewallet_withdrawal") b.ewalletWithdrawal += tx.amount;
- else b.expense += tx.amount;
- }
-
- const monthKeys = Array.from(buckets.keys()).sort((a, b) => b.localeCompare(a));
- if (monthKeys.length === 0) {
+ const rows = buildMonthlySummaryRows(null);
+ if (rows.length === 0) {
  const empty = document.createElement("div");
  empty.className = "empty";
  empty.textContent = t.noMonthlyHistory;
@@ -1101,11 +1562,7 @@
  return;
  }
 
- for (const monthKey of monthKeys) {
- const b = buckets.get(monthKey);
- const opening = getBalanceAtStartOfDate(`${monthKey}-01`);
- const closing = opening + b.income + b.bankWithdrawal + b.ewalletWithdrawal - b.expense - b.savings - b.bankDeposit - b.ewalletDeposit;
-
+ for (const b of rows) {
  const card = document.createElement("div");
  card.className = "history-card";
 
@@ -1113,17 +1570,32 @@
  header.className = "history-card-header";
  const title = document.createElement("div");
  title.className = "history-month";
- title.textContent = formatMonthLabel(monthKey);
+ title.textContent = b.label;
+ const metaWrap = document.createElement("div");
+ metaWrap.className = "history-card-meta";
  const count = document.createElement("div");
  count.className = "history-count";
  count.textContent = `${b.count} ${b.count === 1 ? t.transactionCount : t.transactionsCount}`;
+ const csvBtn = document.createElement("button");
+ csvBtn.type = "button";
+ csvBtn.className = "history-mini-btn";
+ csvBtn.textContent = t.monthCsvBtn;
+ csvBtn.addEventListener("click", () => exportMonthlySummaryCSV(b.monthKey));
+ const emailBtn = document.createElement("button");
+ emailBtn.type = "button";
+ emailBtn.className = "history-mini-btn";
+ emailBtn.textContent = t.monthEmailBtn;
+ emailBtn.addEventListener("click", () => emailMonthlySummary(b.monthKey));
+ metaWrap.appendChild(count);
+ metaWrap.appendChild(csvBtn);
+ metaWrap.appendChild(emailBtn);
  header.appendChild(title);
- header.appendChild(count);
+ header.appendChild(metaWrap);
 
  const grid = document.createElement("div");
  grid.className = "history-grid";
  const metrics = [
- { label: t.openingShort, val: formatMoney(opening), cls: "" },
+ { label: t.openingShort, val: formatMoney(b.opening), cls: "" },
  { label: t.income, val: formatMoney(b.income), cls: "income-text" },
  { label: t.expense, val: formatMoney(b.expense), cls: "expense-text" },
  { label: t.savings, val: formatMoney(b.savings), cls: "savings-text" },
@@ -1131,7 +1603,7 @@
  { label: t.bankWithdrawal, val: formatMoney(b.bankWithdrawal), cls: "bank-withdrawal-text" },
  { label: t.ewalletDeposit, val: formatMoney(b.ewalletDeposit), cls: "ewallet-deposit-text" },
  { label: t.ewalletWithdrawal, val: formatMoney(b.ewalletWithdrawal), cls: "ewallet-withdrawal-text" },
- { label: t.closingShort, val: formatMoney(closing), cls: closing < 0 ? "expense-text" : "balance-text" }
+ { label: t.closingShort, val: formatMoney(b.closing), cls: b.closing < 0 ? "expense-text" : "balance-text" }
  ];
  for (const m of metrics) {
  const cell = document.createElement("div");
@@ -1221,17 +1693,30 @@
  drawChart(incomeTotal, expenseTotal, savingsTotal, bankDepositTotal, bankWithdrawalTotal, ewalletDepositTotal, ewalletWithdrawalTotal);
  renderMonthlyHistory();
 
+ const displayed = applySearchAndCategoryFilter(filtered);
+ const isFiltering = (txSearchInput.value || "").trim() !== "" || (txCategoryFilter.value || "all") !== "all";
+ if (isFiltering && filtered.length > 0) {
+ txFilterStatus.style.display = "block";
+ txFilterStatus.textContent = `${t.showingCount} ${displayed.length} ${t.ofCount} ${filtered.length} ${filtered.length === 1 ? t.transactionCount : t.transactionsCount}`;
+ } else {
+ txFilterStatus.style.display = "none";
+ }
+
  txList.innerHTML = "";
- if (filtered.length === 0) {
+ if (displayed.length === 0) {
  const empty = document.createElement("div");
  empty.className = "empty";
+ if (isFiltering && filtered.length > 0) {
+ empty.textContent = t.noMatchingTransactions;
+ } else {
  const emptyKey = currentView === "daily" ? "noTransactionsDaily" : currentView === "weekly" ? "noTransactionsWeekly" : "noTransactionsMonthly";
  empty.textContent = t[emptyKey];
+ }
  txList.appendChild(empty);
  return;
  }
 
- for (const tx of filtered) {
+ for (const tx of displayed) {
  const item = document.createElement("div");
  item.className = "tx-item";
 
@@ -1304,6 +1789,26 @@
 
  balanceDateInput.addEventListener("change", syncBalanceControls);
  bankBalanceDateInput.addEventListener("change", syncBankBalanceControls);
+ txSearchInput.addEventListener("input", render);
+ txCategoryFilter.addEventListener("change", render);
+ txFilterResetBtn.addEventListener("click", () => {
+ txSearchInput.value = "";
+ txCategoryFilter.value = "all";
+ render();
+ });
+ exportCsvBtn.addEventListener("click", exportCSV);
+ exportExcelBtn.addEventListener("click", exportExcel);
+ downloadMonthlySummaryCsvBtn.addEventListener("click", () => exportMonthlySummaryCSV(null));
+ downloadMonthlySummaryExcelBtn.addEventListener("click", () => exportMonthlySummaryExcel(null));
+
+ saveEmailSettingsBtn.addEventListener("click", () => {
+ const t = I18N[lang];
+ localStorage.setItem(NOTIFY_EMAIL_KEY, (notifyEmailInput.value || "").trim());
+ localStorage.setItem(NOTIFY_ENABLED_KEY, notifyEnabledInput.checked ? "true" : "false");
+ emailStatusMsg.textContent = t.emailSavedMsg;
+ setTimeout(() => { emailStatusMsg.textContent = ""; }, 3000);
+ });
+ emailCurrentSummaryBtn.addEventListener("click", () => emailMonthlySummary(currentMonthStr));
 
  setBankBalanceBtn.addEventListener("click", () => {
  const d = bankBalanceDateInput.value || todayStr;
